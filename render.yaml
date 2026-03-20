@@ -1,0 +1,96 @@
+services:
+  - type: web
+    name: turf-api
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm install && npm run build -w @turf/domain && npm run build -w @turf/api && npm run prisma:generate -w @turf/api
+    preDeployCommand: npm run prisma:push -w @turf/api
+    startCommand: npm run start -w @turf/api
+    healthCheckPath: /v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: turf-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: turf-redis
+          type: keyvalue
+          property: connectionString
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_SECURE
+        sync: false
+
+  - type: web
+    name: turf-web
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm install && npm run build -w @turf/domain && npm run build -w @turf/web
+    startCommand: npm run start -w @turf/web -- --hostname 0.0.0.0 --port $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: API_HOSTPORT
+        fromService:
+          name: turf-api
+          type: web
+          property: hostport
+      - key: API_URL
+        sync: false
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+
+  - type: worker
+    name: turf-worker
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm install && npm run build -w @turf/domain && npm run build -w @turf/worker
+    startCommand: npm run start -w @turf/worker
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: REDIS_URL
+        fromService:
+          name: turf-redis
+          type: keyvalue
+          property: connectionString
+      - key: DATABASE_URL
+        fromDatabase:
+          name: turf-db
+          property: connectionString
+
+  - type: keyvalue
+    name: turf-redis
+    plan: starter
+    ipAllowList: []
+
+databases:
+  - name: turf-db
+    databaseName: turf
+    user: turf
+    plan: basic-1gb
+    ipAllowList: []

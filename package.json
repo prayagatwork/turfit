@@ -1,0 +1,28 @@
+{
+  "name": "turf-platform",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "dotenv -e .env -- npm run dev -w @turf/web",
+    "dev:api": "dotenv -e .env -- npm run build -w @turf/api && dotenv -e .env -- npm run start -w @turf/api",
+    "dev:worker": "dotenv -e .env -- npm run build -w @turf/worker && dotenv -e .env -- npm run start -w @turf/worker",
+    "build": "npm run build -w @turf/domain && npm run build -w @turf/web && npm run build -w @turf/api && npm run build -w @turf/worker",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "prisma:generate": "dotenv -e .env -- npm run prisma:generate -w @turf/api",
+    "prisma:migrate": "dotenv -e .env -- npm run prisma:migrate -w @turf/api",
+    "prisma:push": "dotenv -e .env -- npm run prisma:push -w @turf/api",
+    "prisma:seed": "dotenv -e .env -- npm run prisma:seed -w @turf/api"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=11.0.0"
+  }
+}
